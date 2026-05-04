@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Manrope:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+@theme {
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Manrope", sans-serif;
+
+  --color-primary: #894f42;
+  --color-primary-container: #ffdad3;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #6d382d;
+  
+  --color-secondary: #30628a;
+  --color-secondary-container: #cde5ff;
+  --color-on-secondary: #ffffff;
+  --color-on-secondary-container: #104a70;
+
+  --color-tertiary: #6b5779;
+  --color-tertiary-container: #f3daff;
+  --color-on-tertiary: #ffffff;
+  --color-on-tertiary-container: #533f60;
+
+  --color-background: #fff8ef;
+  --color-on-background: #1e1b13;
+  
+  --color-surface: #fff8ef;
+  --color-on-surface: #1e1b13;
+  --color-surface-variant: #e9e2d3;
+  --color-on-surface-variant: #59422c;
+  
+  --color-surface-container-low: #fbf3e4;
+  --color-surface-container: #f5edde;
+  --color-surface-container-high: #efe7d9;
+  --color-surface-container-highest: #e9e2d3;
+
+  --animate-float-slow: float-slow 6s ease-in-out infinite;
+  --animate-gradient-shift: gradient-shift 15s ease infinite;
+  --animate-scroll-left: scroll-left 60s linear infinite;
+
+  @keyframes float-slow {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-30px) rotate(5deg); }
+  }
+
+  @keyframes gradient-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes scroll-left {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-background text-on-surface font-body antialiased;
+  }
+}
+
+@layer utilities {
+  .grain-texture::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.05;
+    pointer-events: none;
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuCrtTWly5673PKKjnssfJ6CQq_3ITgmqcGr71N2edWzFGYFltrRwIl95lM4AzfPnhgYSXoHtI_Qb5VSd8pZpSK4pGc5AeCpYTh5djXyU6fVgUj9JKEip7iOutVY6WFAaQc3KKqAGmhj6O_j9wwihUV0m9L70vd0T8W0JSOe03ViUILZK6ITabsGjcZVGjcuFn0EpKgoqUOQJZKzs5AalLs5pfPUVyG_sG7QsU8CZf662xS49GHB8tcGmMG1vvfAADH-oEmKCL-yogI);
+    z-index: 20;
+  }
+
+  .signature-gradient {
+    background: linear-gradient(-45deg, #894f42, #ffdad3, #6b5779, #cde5ff);
+    background-size: 400% 400%;
+  }
+}
