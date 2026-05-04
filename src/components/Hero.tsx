@@ -31,73 +31,120 @@ const Hero = () => {
   }, [charIdx, isDeleting, phraseIdx]);
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center pt-20 px-6 overflow-hidden" id="home">
-      {/* Background Blobs */}
-      <motion.div
-        animate={{ y: [0, -30, 0], rotate: [0, 5, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute top-1/4 left-10 w-64 h-64 bg-primary-container/30 blur-3xl rounded-full"
-      />
-      <motion.div
-        animate={{ y: [0, 30, 0], rotate: [0, -5, 0] }}
-        transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="absolute bottom-1/4 right-10 w-96 h-96 bg-tertiary-container/30 blur-3xl rounded-full"
-      />
-
-      <div className="container mx-auto text-center z-10">
+    <section className="relative min-h-screen flex items-center pt-20 px-6 lg:px-20 overflow-hidden bg-surface" id="home">
+      {/* Dynamic Background Elements */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="inline-flex items-center gap-2 mb-8 px-5 py-2 bg-white/40 backdrop-blur-md rounded-full border border-white/20 shadow-sm"
-        >
-          <Settings2 className="text-primary animate-spin" style={{ animationDuration: '3s' }} size={16} />
-          <span className="text-xs font-black uppercase tracking-[0.2em] text-on-surface-variant">Defining the Digital Edge</span>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="font-headline text-7xl md:text-9xl font-extrabold text-on-surface mb-8 leading-[0.9] tracking-tighter"
-        >
-          Visionary <br />
-          <span className="text-primary italic inline-block hover:scale-110 transition-transform cursor-default">Artistry</span>
-        </motion.h1>
-
-        <motion.p
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.4 }}
-          className="text-xl md:text-2xl text-on-surface-variant max-w-2xl mx-auto mb-12 font-medium leading-relaxed"
-        >
-          Where every pixel tells a story and every motion <span className="italic text-primary border-b-2 border-primary-container">{text}</span>
-        </motion.p>
-
+          animate={{ scale: [1, 1.2, 1], x: [0, 50, 0], opacity: [0.3, 0.5, 0.3] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+          className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-primary-container/20 blur-[120px] rounded-full"
+        />
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.6 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-6"
-        >
-          <button className="signature-gradient text-white px-12 py-5 rounded-full font-bold text-lg shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 transition-all animate-gradient-shift">
-            Explore Work
-          </button>
-          <button className="bg-surface-container-highest/50 backdrop-blur-md text-on-surface px-12 py-5 rounded-full font-bold text-lg border border-white/20 hover:bg-white/80 transition-all">
-            The Studio
-          </button>
-        </motion.div>
+          animate={{ scale: [1, 1.1, 1], x: [0, -50, 0], opacity: [0.2, 0.4, 0.2] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          className="absolute -bottom-[10%] -right-[5%] w-[50%] h-[50%] bg-tertiary-container/20 blur-[100px] rounded-full"
+        />
       </div>
 
-      {/* Decorative Icons */}
-      <div className="absolute top-1/3 left-[15%] opacity-10 pointer-events-none">
-        <Brush size={120} className="-rotate-12" />
-      </div>
-      <div className="absolute bottom-1/4 right-[10%] opacity-10 pointer-events-none">
-        <Sparkles size={140} className="rotate-12" />
+      <div className="container mx-auto z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          {/* Left Column: Text Content */}
+          <div className="text-left order-2 lg:order-1">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="inline-flex items-center gap-3 mb-8 px-4 py-2 bg-white/60 backdrop-blur-xl rounded-full border border-white/30 shadow-sm"
+            >
+              <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-on-surface-variant">Creative Portfolio 2024</span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.8 }}
+              className="font-headline text-6xl md:text-8xl lg:text-9xl font-black text-on-surface mb-6 leading-[0.85] tracking-tight"
+            >
+              Visionary <br />
+              <span className="text-primary italic relative">
+                Artistry
+                <svg className="absolute -bottom-2 left-0 w-full h-3 text-primary-container/40 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none">
+                  <path d="M0 5 Q 50 0 100 5 L 100 10 L 0 10 Z" fill="currentColor" />
+                </svg>
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.8 }}
+              className="text-lg md:text-xl text-on-surface-variant max-w-xl mb-10 font-medium leading-relaxed"
+            >
+              Crafting immersive digital experiences where every pixel tells a story and every motion <span className="italic text-primary font-bold">{text}</span>
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6, duration: 0.8 }}
+              className="flex flex-wrap gap-5"
+            >
+              <button className="group relative px-10 py-5 bg-on-surface text-surface rounded-2xl font-bold text-lg overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-xl shadow-on-surface/10">
+                <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+                <span className="relative z-10 group-hover:text-white transition-colors">Explore Work</span>
+              </button>
+              <button className="px-10 py-5 bg-white/50 backdrop-blur-md text-on-surface rounded-2xl font-bold text-lg border border-on-surface/5 hover:bg-white transition-all hover:shadow-lg">
+                The Studio
+              </button>
+            </motion.div>
+          </div>
+
+          {/* Right Column: Featured Image */}
+          <div className="relative order-1 lg:order-2 flex justify-center lg:justify-end">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
+              animate={{ opacity: 1, scale: 1, rotate: 0 }}
+              transition={{ duration: 1, ease: "easeOut" }}
+              className="relative group"
+            >
+              {/* Glass Card Background */}
+              <div className="absolute inset-0 bg-white/20 backdrop-blur-2xl rounded-[40px] -rotate-6 scale-105 border border-white/30 -z-10 group-hover:rotate-0 transition-transform duration-700" />
+              
+              {/* Main Image Container */}
+              <div className="relative overflow-hidden rounded-[32px] border-4 border-white shadow-2xl shadow-black/20">
+                <img 
+                  src="/assets/1000001369.png" 
+                  alt="Cinestroke Featured Art" 
+                  className="w-72 h-96 md:w-96 md:h-[500px] object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              </div>
+
+              {/* Floating Decorative Elements */}
+              <motion.div
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute -top-10 -right-10 w-24 h-24 bg-white/80 backdrop-blur-lg rounded-3xl shadow-xl flex items-center justify-center p-5 border border-white/50"
+              >
+                <Sparkles className="text-primary" size={40} />
+              </motion.div>
+
+              <motion.div
+                animate={{ y: [0, 10, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                className="absolute -bottom-8 -left-8 px-6 py-4 bg-on-surface/90 backdrop-blur-xl text-surface rounded-2xl shadow-2xl border border-white/10"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-2 h-2 bg-primary rounded-full animate-ping" />
+                  <span className="text-xs font-bold tracking-wider uppercase">Artist Profile</span>
+                </div>
+              </motion.div>
+            </motion.div>
+
+            {/* Decorative Icons behind image */}
+            <Brush className="absolute -top-20 -left-20 text-primary-container opacity-20 -rotate-45" size={200} />
+          </div>
+        </div>
       </div>
     </section>
   );
