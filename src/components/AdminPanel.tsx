@@ -10,6 +10,8 @@ interface ViralContent {
   external_link: string;
   created_at: string;
   category: string;
+  subcategory: string | null;
+  company_name: string | null;
 }
 
 interface SiteVisit {
@@ -25,6 +27,8 @@ const AdminPanel = () => {
   const [visits, setVisits] = useState<SiteVisit[]>([]);
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState('motion');
+  const [subcategory, setSubcategory] = useState('independent');
+  const [companyName, setCompanyName] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [externalLink, setExternalLink] = useState('');
@@ -32,6 +36,56 @@ const AdminPanel = () => {
   const [successMsg, setSuccessMsg] = useState('');
   const [feedbacks, setFeedbacks] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState<'analytics' | 'content' | 'feedback'>('analytics');
+  const [uploadMode, setUploadMode] = useState<'file' | 'url'>('file');
+  const [mediaUrlInput, setMediaUrlInput] = useState('');
+
+  const CLOUDINARY_MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB image upload/compression limit
+  const CLOUDINARY_MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100MB video upload limit
+
+  const compressImageToLimit = async (file: File, maxBytes: number): Promise<File> => {
+    if (!file.type.startsWith('image/')) return file;
+
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+
+    let width = image.width;
+    let height = image.height;
+    let quality = 0.88;
+    let attempts = 0;
+
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+
+    while (attempts < 8) {
+      canvas.width = Math.max(480, Math.round(width));
+      canvas.height = Math.max(480, Math.round(height));
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      const blob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, 'image/jpeg', quality);
+      });
+
+      if (!blob) break;
+      if (blob.size <= maxBytes) {
+        URL.revokeObjectURL(image.src);
+        return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+      }
+
+      quality = Math.max(0.5, quality - 0.1);
+      width *= 0.88;
+      height *= 0.88;
+      attempts += 1;
+    }
+
+    URL.revokeObjectURL(image.src);
+    throw new Error('Image is too large even after compression. Please choose a smaller image.');
+  };
 
   const fetchContent = async () => {
     if (!isAdmin) return;
@@ -76,46 +130,59 @@ const AdminPanel = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title || !selectedFile) return;
+    if (!title || (uploadMode === 'file' && !selectedFile) || (uploadMode === 'url' && !mediaUrlInput)) return;
 
     setIsSubmitting(true);
     setUploadProgress(10); // Show initial progress
     let uploadedMediaUrl = '';
 
     try {
-      // 1. Upload to Cloudinary
-      const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-      let uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-      
-      // If user hasn't set the preset, we'll try the key they provided in chat
-      if (!uploadPreset || uploadPreset === 'your_upload_preset_here') {
-        uploadPreset = '7p67DsV3Ff5f3N5qYF3XFBHizZU'; 
+      if (uploadMode === 'file' && selectedFile) {
+        let uploadFile = selectedFile;
+
+        if (selectedFile.type.startsWith('image/') && selectedFile.size > CLOUDINARY_MAX_IMAGE_BYTES) {
+          setUploadProgress(20);
+          uploadFile = await compressImageToLimit(selectedFile, CLOUDINARY_MAX_IMAGE_BYTES);
+        } else if (selectedFile.type.startsWith('video/') && selectedFile.size > CLOUDINARY_MAX_VIDEO_BYTES) {
+          throw new Error('Video is larger than 100MB. Please compress/trim it.');
+        }
+
+        // 1. Upload to Cloudinary
+        const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+        let uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
+        
+        // If user hasn't set the preset, we'll try the key they provided in chat
+        if (!uploadPreset || uploadPreset === 'your_upload_preset_here') {
+          uploadPreset = '7p67DsV3Ff5f3N5qYF3XFBHizZU'; 
+        }
+
+        if (!cloudName || cloudName === 'your_cloud_name_here') {
+          alert("Please set your VITE_CLOUDINARY_CLOUD_NAME in the .env file.");
+          setIsSubmitting(false);
+          return;
+        }
+
+        setUploadProgress(30);
+
+        const formData = new FormData();
+        formData.append('file', uploadFile);
+        formData.append('upload_preset', uploadPreset);
+
+        const cloudinaryRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+
+        const cloudinaryData = await cloudinaryRes.json();
+        
+        if (!cloudinaryRes.ok) {
+          throw new Error(cloudinaryData.error?.message || 'Failed to upload to Cloudinary');
+        }
+
+        uploadedMediaUrl = cloudinaryData.secure_url;
+      } else {
+        uploadedMediaUrl = mediaUrlInput.trim();
       }
-
-      if (!cloudName || cloudName === 'your_cloud_name_here') {
-        alert("Please set your VITE_CLOUDINARY_CLOUD_NAME in the .env file.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      setUploadProgress(30);
-
-      const formData = new FormData();
-      formData.append('file', selectedFile);
-      formData.append('upload_preset', uploadPreset);
-
-      const cloudinaryRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`, {
-        method: 'POST',
-        body: formData,
-      });
-
-      const cloudinaryData = await cloudinaryRes.json();
-      
-      if (!cloudinaryRes.ok) {
-        throw new Error(cloudinaryData.error?.message || 'Failed to upload to Cloudinary');
-      }
-
-      uploadedMediaUrl = cloudinaryData.secure_url;
       setUploadProgress(80);
 
       // 2. Save to Supabase
@@ -125,6 +192,8 @@ const AdminPanel = () => {
           {
             title,
             category,
+            subcategory,
+            company_name: subcategory === 'company' ? companyName.trim() || null : null,
             media_url: uploadedMediaUrl,
             external_link: externalLink || null,
           }
@@ -136,7 +205,10 @@ const AdminPanel = () => {
       setSuccessMsg('Successfully published content!');
       setTitle('');
       setCategory('motion');
+      setSubcategory('independent');
+      setCompanyName('');
       setSelectedFile(null);
+      setMediaUrlInput('');
       setExternalLink('');
       fetchContent();
       
@@ -376,32 +448,96 @@ const AdminPanel = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium text-on-surface-variant mb-1 flex items-center gap-1">
-                  <Upload size={14} /> Upload Video or Image
+                  <FileText size={14} /> Work Subcategory
                 </label>
-                <div className="relative border-2 border-dashed border-primary/20 rounded-xl p-6 hover:bg-primary/5 transition-colors group text-center cursor-pointer">
+                <select
+                  value={subcategory}
+                  onChange={(e) => setSubcategory(e.target.value)}
+                  className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all appearance-none"
+                >
+                  <option value="independent">Independent Work</option>
+                  <option value="company">Company Work</option>
+                </select>
+              </div>
+              {subcategory === 'company' && (
+                <div>
+                  <label className="block text-sm font-medium text-on-surface-variant mb-1 flex items-center gap-1">
+                    <FileText size={14} /> Company Name
+                  </label>
                   <input
-                    type="file"
+                    type="text"
                     required
-                    accept="video/*,image/*"
-                    onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
+                    className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                    placeholder="e.g. Adobe, TCS, Zomato"
                   />
-                  <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
-                    <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
-                      <Upload size={20} />
-                    </div>
-                    {selectedFile ? (
-                      <div className="text-sm font-bold text-primary truncate max-w-full px-4">
-                        {selectedFile.name}
-                      </div>
-                    ) : (
-                      <>
-                        <p className="text-sm font-medium text-on-surface">Click to browse or drag file here</p>
-                        <p className="text-xs text-on-surface-variant">MP4, WEBM, JPG, PNG (Max 100MB)</p>
-                      </>
-                    )}
+                </div>
+              )}
+              <div>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="block text-sm font-medium text-on-surface-variant flex items-center gap-1">
+                    {uploadMode === 'file' ? <Upload size={14} /> : <LinkIcon size={14} />} 
+                    Media Selection
+                  </label>
+                  <div className="flex gap-2 bg-surface-container rounded-lg p-0.5 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setUploadMode('file')}
+                      className={`px-3 py-1.5 rounded-md font-bold transition-all ${uploadMode === 'file' ? 'bg-surface text-primary shadow-sm' : 'text-on-surface-variant'}`}
+                    >
+                      Upload File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUploadMode('url')}
+                      className={`px-3 py-1.5 rounded-md font-bold transition-all ${uploadMode === 'url' ? 'bg-surface text-primary shadow-sm' : 'text-on-surface-variant'}`}
+                    >
+                      Paste URL
+                    </button>
                   </div>
                 </div>
+
+                {uploadMode === 'file' ? (
+                  <div className="relative border-2 border-dashed border-primary/20 rounded-xl p-6 hover:bg-primary/5 transition-colors group text-center cursor-pointer">
+                    <input
+                      type="file"
+                      required={uploadMode === 'file'}
+                      accept="video/*,image/*"
+                      onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                    />
+                    <div className="flex flex-col items-center justify-center gap-2 pointer-events-none">
+                      <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Upload size={20} />
+                      </div>
+                      {selectedFile ? (
+                        <div className="text-sm font-bold text-primary truncate max-w-full px-4">
+                          {selectedFile.name}
+                        </div>
+                      ) : (
+                        <>
+                          <p className="text-sm font-medium text-on-surface">Click to browse or drag file here</p>
+                          <p className="text-xs text-on-surface-variant">Images (Max 10MB), Videos (Max 100MB)</p>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <input
+                      type="url"
+                      required={uploadMode === 'url'}
+                      value={mediaUrlInput}
+                      onChange={(e) => setMediaUrlInput(e.target.value)}
+                      className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all text-sm"
+                      placeholder="Paste direct Cloudinary URL or raw MP4 URL"
+                    />
+                    <p className="text-xs text-on-surface-variant mt-2 px-1">
+                      💡 Tip: For large videos (more than 10MB), upload them directly to your Cloudinary Media Library dashboard, and paste the direct video file URL here.
+                    </p>
+                  </div>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium text-on-surface-variant mb-1 flex items-center gap-1">
@@ -456,7 +592,7 @@ const AdminPanel = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                 {contentList.map((item) => (
                   <div key={item.id} className="bg-surface rounded-2xl overflow-hidden shadow-sm group">
-                    <div className="aspect-video bg-surface-container relative overflow-hidden group/media">
+                    <div className="aspect-[9/16] bg-surface-container relative overflow-hidden group/media">
                       {item.media_url.match(/\.(mp4|webm|ogg)$/i) || item.media_url.includes('/video/upload/') ? (
                         <video 
                           src={item.media_url} 
@@ -492,6 +628,16 @@ const AdminPanel = () => {
                         <span className="text-[10px] uppercase tracking-wider font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-sm whitespace-nowrap">
                           {item.category || 'motion'}
                         </span>
+                      </div>
+                      <div className="mt-2 flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] uppercase tracking-wider font-bold bg-secondary/10 text-secondary px-2 py-0.5 rounded-sm">
+                          {item.subcategory || 'independent'}
+                        </span>
+                        {item.subcategory === 'company' && item.company_name && (
+                          <span className="text-[10px] uppercase tracking-wider font-bold bg-tertiary/10 text-tertiary px-2 py-0.5 rounded-sm">
+                            {item.company_name}
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-on-surface-variant mt-1">
                         {new Date(item.created_at).toLocaleDateString()}

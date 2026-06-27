@@ -56,7 +56,7 @@ const Hero = () => {
               className="inline-flex items-center gap-3 mb-8 px-4 py-2 bg-white/60 backdrop-blur-xl rounded-full border border-white/30 shadow-sm"
             >
               <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-on-surface-variant">Creative Portfolio 2024</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.3em] text-on-surface-variant">Creative Portfolio {new Date().getFullYear()}</span>
             </motion.div>
 
             <motion.h1
@@ -89,11 +89,23 @@ const Hero = () => {
               transition={{ delay: 0.6, duration: 0.8 }}
               className="flex flex-wrap gap-5"
             >
-              <button className="group relative px-10 py-5 bg-on-surface text-surface rounded-2xl font-bold text-lg overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-xl shadow-on-surface/10">
+              <button 
+                onClick={() => {
+                  console.log('✨ Explore Work clicked');
+                  const portfolioSection = document.querySelector('#portfolio');
+                  portfolioSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="group relative px-10 py-5 bg-on-surface text-surface rounded-2xl font-bold text-lg overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-xl shadow-on-surface/10">
                 <div className="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
                 <span className="relative z-10 group-hover:text-white transition-colors">Explore Work</span>
               </button>
-              <button className="px-10 py-5 bg-white/50 backdrop-blur-md text-on-surface rounded-2xl font-bold text-lg border border-on-surface/5 hover:bg-white transition-all hover:shadow-lg">
+              <button 
+                onClick={() => {
+                  console.log('🎨 The Studio clicked');
+                  const aboutSection = document.querySelector('#about');
+                  aboutSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                className="px-10 py-5 bg-white/50 backdrop-blur-md text-on-surface rounded-2xl font-bold text-lg border border-on-surface/5 hover:bg-white transition-all hover:shadow-lg">
                 The Studio
               </button>
             </motion.div>

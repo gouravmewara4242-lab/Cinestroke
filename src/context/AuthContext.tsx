@@ -19,7 +19,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
 
   // Hardcoded admin email based on requirements
-  const ADMIN_EMAIL = 'gourav.mewara4242@gmail.com';
+  const ADMIN_EMAIL = 'malviyadixit92@gmail.com';
   const isAdmin = user?.email === ADMIN_EMAIL;
 
   useEffect(() => {

@@ -122,9 +122,8 @@ const Chatbot = () => {
         {isOpen ? <X size={24} /> : <MessageSquare size={24} />}
       </button>
 
-      {/* Chat Window */}
       <div 
-        className={`fixed bottom-24 right-6 w-[350px] sm:w-[400px] h-[500px] bg-surface rounded-[2rem] shadow-2xl border border-primary/10 overflow-hidden flex flex-col transition-all duration-300 origin-bottom-right z-[100] ${
+        className={`fixed bottom-24 right-4 sm:right-6 w-[calc(100vw-32px)] sm:w-[400px] h-[500px] bg-surface rounded-[2rem] shadow-2xl border border-primary/10 overflow-hidden flex flex-col transition-all duration-300 origin-bottom-right z-[100] ${
           isOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0 pointer-events-none'
         }`}
       >

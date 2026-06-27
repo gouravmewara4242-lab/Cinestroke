@@ -7,7 +7,7 @@ const Footer = () => {
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
         <div>
           <div className="text-3xl font-black tracking-tighter mb-4">Gourav Mewara</div>
-          <p className="text-on-surface-variant font-medium">© 2024. Hand-crafted with motion & love.</p>
+          <p className="text-on-surface-variant font-medium">© {new Date().getFullYear()}. Hand-crafted with motion & love.</p>
         </div>
         <div className="flex gap-10 items-center">
           <a className="font-bold hover:text-primary transition-colors" href="#">Privacy</a>

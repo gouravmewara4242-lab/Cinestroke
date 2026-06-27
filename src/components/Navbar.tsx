@@ -13,7 +13,7 @@ const Navbar = () => {
 
   return (
     <nav className={`fixed top-0 w-full z-[100] transition-all duration-500 ${isScrolled ? 'py-2' : 'py-6'}`}>
-      <div className={`max-w-7xl mx-auto px-8 py-4 flex justify-between items-center transition-all duration-500 ${isScrolled ? 'bg-background/90 shadow-xl backdrop-blur-2xl rounded-full mx-4' : 'bg-background/60 backdrop-blur-2xl rounded-b-3xl'}`}>
+      <div className={`max-w-7xl mx-auto px-8 py-4 flex justify-between items-center transition-all duration-500 ${isScrolled ? 'bg-background/90 shadow-xl backdrop-blur-2xl rounded-full mx-4 md:mx-auto' : 'bg-background/60 backdrop-blur-2xl rounded-b-3xl'}`}>
         <div className="text-2xl font-black tracking-tighter text-on-surface flex items-center gap-2 group cursor-pointer">
           <Sparkles className="text-primary group-hover:rotate-12 transition-transform" size={28} />
           Gourav Mewara
@@ -29,7 +29,14 @@ const Navbar = () => {
               {item}
             </a>
           ))}
-          <button className="signature-gradient text-white px-8 py-3 rounded-full font-bold shadow-lg hover:scale-105 active:scale-95 transition-all animate-gradient-shift">
+          <button 
+            onClick={() => {
+              console.log('💼 Hire Me clicked');
+              const contactSection = document.querySelector('#contact');
+              contactSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className="signature-gradient text-white px-8 py-3 rounded-full font-bold shadow-lg hover:scale-105 active:scale-95 transition-all animate-gradient-shift"
+          >
             Hire Me
           </button>
         </div>
@@ -58,7 +65,15 @@ const Navbar = () => {
                 {item}
               </a>
             ))}
-            <button className="signature-gradient text-white px-8 py-4 rounded-full font-bold text-xl">
+            <button 
+              onClick={() => {
+                console.log('💼 Hire Me clicked (mobile)');
+                const contactSection = document.querySelector('#contact');
+                contactSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                setIsMobileMenuOpen(false);
+              }}
+              className="signature-gradient text-white px-8 py-4 rounded-full font-bold text-xl"
+            >
               Hire Me
             </button>
           </motion.div>

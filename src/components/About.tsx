@@ -17,9 +17,8 @@ const About = () => {
               <div className="relative group rounded-[3rem] overflow-hidden shadow-2xl">
                 <img
                   alt="Artist Portrait"
-                  className="w-full aspect-[4/5] object-cover transition-transform duration-700 group-hover:scale-110 grayscale hover:grayscale-0"
-                  src="https://lh3.googleusercontent.com/aida-public/AB6AXuDpFBC3sg30nyRrhCqCYyMeQoisG_Jtw0QtmEEIXxRpq43WGKpUIdOHK23M_d_CH1PbK0JaGvHtlknJ8WBo2lZ6mDTty0VyFmZYC489yjmKgQp-nMMLoblUk5llUersPNZ4TXU2mRx9pjzMW6yisbuck4lwYDUawQY2SvK3Q0TazLmF8ZaIntqclga6mEajEW9K0SCsY-8iqIkDco_vbW7EuigGEQ-Vm56nw9HVT3FV1EXvBbCZDAwLELh5aGwQqgqkNuQ_3ncIlfs"
-                  referrerPolicy="no-referrer"
+                  className="w-full aspect-[4/5] object-cover transition-transform duration-700 group-hover:scale-110"
+                  src="/assets/maker-photo.png"
                   loading="lazy"
                   decoding="async"
                 />
@@ -69,6 +68,11 @@ const About = () => {
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
+              onClick={() => {
+                console.log('👨‍🎨 Meet the Maker clicked');
+                const contactSection = document.querySelector('#contact');
+                contactSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
               className="bg-on-surface text-background px-10 py-5 rounded-full font-bold flex items-center gap-4 hover:gap-6 transition-all group"
             >
               Meet the Maker

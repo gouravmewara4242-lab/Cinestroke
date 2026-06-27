@@ -1,6 +1,6 @@
 import React, { useState, FormEvent } from 'react';
 import { motion } from 'motion/react';
-import { CheckCircle2, Mail, MessageSquare, Instagram, Dribbble, Linkedin } from 'lucide-react';
+import { CheckCircle2, Mail, MessageSquare, Instagram, Linkedin } from 'lucide-react';
 
 const Contact = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -84,7 +84,6 @@ const Contact = () => {
                 <div className="flex flex-wrap gap-8">
                   {[
                     { Icon: Instagram, name: "Instagram", url: "https://www.instagram.com/gouravmewara11/" },
-                    { Icon: Dribbble, name: "Dribbble", url: "#" },
                     { Icon: Linkedin, name: "LinkedIn", url: "https://www.linkedin.com/in/gourav-mewara-4a599a372/" }
                   ].map((item, i) => (
                     <a key={i} href={item.url} target={item.url !== "#" ? "_blank" : undefined} rel={item.url !== "#" ? "noreferrer" : undefined} className="text-xl font-black hover:text-primary transition-all flex items-center gap-2">
