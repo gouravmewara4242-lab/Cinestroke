@@ -25,13 +25,6 @@ CREATE TABLE IF NOT EXISTS viral_content (
 ALTER TABLE viral_content ADD COLUMN IF NOT EXISTS subcategory VARCHAR(50) NOT NULL DEFAULT 'independent';
 ALTER TABLE viral_content ADD COLUMN IF NOT EXISTS company_name VARCHAR(255);
 
--- Safe migration for existing user_feedback table
-ALTER TABLE user_feedback ADD COLUMN IF NOT EXISTS role VARCHAR(255);
-ALTER TABLE user_feedback ADD COLUMN IF NOT EXISTS text TEXT;
-ALTER TABLE user_feedback ADD COLUMN IF NOT EXISTS rating INT DEFAULT 5;
-ALTER TABLE user_feedback ALTER COLUMN email DROP NOT NULL;
-ALTER TABLE user_feedback ALTER COLUMN message DROP NOT NULL;
-
 -- Add indexes for better query performance
 CREATE INDEX IF NOT EXISTS viral_content_category_idx ON viral_content(category);
 CREATE INDEX IF NOT EXISTS viral_content_subcategory_idx ON viral_content(subcategory);
@@ -76,6 +69,13 @@ CREATE TABLE IF NOT EXISTS user_feedback (
 CREATE INDEX IF NOT EXISTS user_feedback_is_approved_idx ON user_feedback(is_approved);
 CREATE INDEX IF NOT EXISTS user_feedback_created_at_idx ON user_feedback(created_at DESC);
 CREATE INDEX IF NOT EXISTS user_feedback_email_idx ON user_feedback(email);
+
+-- Safe migration for existing user_feedback table
+ALTER TABLE user_feedback ADD COLUMN IF NOT EXISTS role VARCHAR(255);
+ALTER TABLE user_feedback ADD COLUMN IF NOT EXISTS text TEXT;
+ALTER TABLE user_feedback ADD COLUMN IF NOT EXISTS rating INT DEFAULT 5;
+ALTER TABLE user_feedback ALTER COLUMN email DROP NOT NULL;
+ALTER TABLE user_feedback ALTER COLUMN message DROP NOT NULL;
 
 -- ============================================================================
 -- OPTIONAL: ENABLE ROW LEVEL SECURITY (RLS)
