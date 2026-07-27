@@ -18,9 +18,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Hardcoded admin email based on requirements
-  const ADMIN_EMAIL = 'malviyadixit92@gmail.com';
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  // Hardcoded admin emails
+  const ADMIN_EMAILS = ['malviyadixit92@gmail.com', 'gourav.mewara4242@gmail.com'];
+  const isAdmin = user?.email ? ADMIN_EMAILS.includes(user.email) : false;
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {

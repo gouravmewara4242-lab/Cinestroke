@@ -87,25 +87,38 @@ ALTER TABLE viral_content ENABLE ROW LEVEL SECURITY;
 ALTER TABLE site_visits ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_feedback ENABLE ROW LEVEL SECURITY;
 
--- Policy: Everyone can read viral_content
+-- Policies for viral_content (Portfolio items)
 CREATE POLICY "Enable read access to viral_content for all users" ON viral_content
   FOR SELECT USING (true);
 
--- Policy: Everyone can read site_visits (for analytics)
+CREATE POLICY "Enable insert access to viral_content for all users" ON viral_content
+  FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "Enable update access to viral_content for all users" ON viral_content
+  FOR UPDATE USING (true) WITH CHECK (true);
+
+CREATE POLICY "Enable delete access to viral_content for all users" ON viral_content
+  FOR DELETE USING (true);
+
+-- Policies for site_visits (Analytics)
 CREATE POLICY "Enable read access to site_visits for all users" ON site_visits
   FOR SELECT USING (true);
 
--- Policy: Allow anyone to insert into site_visits
 CREATE POLICY "Enable insert to site_visits" ON site_visits
   FOR INSERT WITH CHECK (true);
 
--- Policy: Everyone can read approved user_feedback
-CREATE POLICY "Enable read access to approved feedback" ON user_feedback
-  FOR SELECT USING (is_approved = true);
+-- Policies for user_feedback (Contact Form & Feedback)
+CREATE POLICY "Enable read access to user_feedback for all users" ON user_feedback
+  FOR SELECT USING (true);
 
--- Policy: Allow anyone to insert into user_feedback (contact form)
 CREATE POLICY "Enable insert to user_feedback" ON user_feedback
   FOR INSERT WITH CHECK (true);
+
+CREATE POLICY "Enable update to user_feedback for all users" ON user_feedback
+  FOR UPDATE USING (true) WITH CHECK (true);
+
+CREATE POLICY "Enable delete to user_feedback for all users" ON user_feedback
+  FOR DELETE USING (true);
 
 -- ============================================================================
 -- OPTIONAL: TRIGGERS FOR AUTO-UPDATING TIMESTAMPS
