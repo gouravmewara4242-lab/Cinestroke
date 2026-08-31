@@ -13,7 +13,6 @@ const About        = lazy(() => import('./components/About'));
 const Portfolio    = lazy(() => import('./components/Portfolio'));
 const Testimonials = lazy(() => import('./components/Testimonials'));
 const Services     = lazy(() => import('./components/Services'));
-const Experience   = lazy(() => import('./components/Experience'));
 const Contact      = lazy(() => import('./components/Contact'));
 const Footer       = lazy(() => import('./components/Footer'));
 const AdminPanel   = lazy(() => import('./components/AdminPanel'));
@@ -81,7 +80,6 @@ export default function App() {
               <Portfolio />
               <Testimonials />
               <Services />
-              <Experience />
               <Contact />
               <Footer />
             </Suspense>

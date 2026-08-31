@@ -20,7 +20,7 @@ const Navbar = () => {
         </div>
 
         <div className="hidden md:flex items-center gap-10">
-          {['Home', 'Work', 'About', 'Services', 'Experience'].map((item) => (
+          {['Home', 'Work', 'About', 'Services'].map((item) => (
             <a
               key={item}
               href={`#${item.toLowerCase()}`}
@@ -55,7 +55,7 @@ const Navbar = () => {
             exit={{ opacity: 0, y: -20 }}
             className="absolute top-full left-0 w-full bg-background/95 backdrop-blur-xl border-b border-primary/10 p-8 flex flex-col gap-6 md:hidden"
           >
-            {['Home', 'Work', 'About', 'Services', 'Experience'].map((item) => (
+            {['Home', 'Work', 'About', 'Services'].map((item) => (
               <a
                 key={item}
                 href={`#${item.toLowerCase()}`}
