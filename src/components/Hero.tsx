@@ -13,19 +13,21 @@ const Hero = () => {
   const [rotateY, setRotateY] = useState(0);
   const [isHovering, setIsHovering] = useState(false);
 
+  const rafRef = React.useRef<number | null>(null);
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    const clientX = e.clientX;
+    const clientY = e.clientY;
     const card = e.currentTarget;
-    const box = card.getBoundingClientRect();
-    const x = e.clientX - box.left;
-    const y = e.clientY - box.top;
-    const centerX = box.width / 2;
-    const centerY = box.height / 2;
-    
-    const rotateXValue = -((y - centerY) / centerY) * 20;
-    const rotateYValue = ((x - centerX) / centerX) * 20;
-
-    setRotateX(rotateXValue);
-    setRotateY(rotateYValue);
+    rafRef.current = requestAnimationFrame(() => {
+      const box = card.getBoundingClientRect();
+      const x = clientX - box.left;
+      const y = clientY - box.top;
+      const centerX = box.width / 2;
+      const centerY = box.height / 2;
+      setRotateX(-((y - centerY) / centerY) * 20);
+      setRotateY(((x - centerX) / centerX) * 20);
+    });
   };
 
   const handleMouseEnter = () => {
@@ -33,6 +35,7 @@ const Hero = () => {
   };
 
   const handleMouseLeave = () => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
     setIsHovering(false);
     setRotateX(0);
     setRotateY(0);
@@ -61,18 +64,10 @@ const Hero = () => {
 
   return (
     <section className="relative min-h-screen flex items-center pt-20 px-6 lg:px-20 overflow-hidden bg-surface" id="home">
-      {/* Dynamic Background Elements */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <motion.div
-          animate={{ scale: [1, 1.2, 1], x: [0, 50, 0], opacity: [0.3, 0.5, 0.3] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-primary-container/20 blur-[120px] rounded-full"
-        />
-        <motion.div
-          animate={{ scale: [1, 1.1, 1], x: [0, -50, 0], opacity: [0.2, 0.4, 0.2] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-          className="absolute -bottom-[10%] -right-[5%] w-[50%] h-[50%] bg-tertiary-container/20 blur-[100px] rounded-full"
-        />
+      {/* Static background blobs — no repaint cost */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-primary-container/20 blur-[120px] rounded-full" />
+        <div className="absolute -bottom-[10%] -right-[5%] w-[50%] h-[50%] bg-tertiary-container/15 blur-[100px] rounded-full" />
       </div>
 
       <div className="container mx-auto z-10">
@@ -177,6 +172,9 @@ const Hero = () => {
                   src="/assets/maker-photo.png" 
                   alt="Cinestroke Featured Art" 
                   className="w-72 h-96 md:w-96 md:h-[500px] object-cover transition-transform duration-700 group-hover:scale-110"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               </div>

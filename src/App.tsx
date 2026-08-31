@@ -1,27 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { AuthProvider } from './context/AuthContext';
-import AdminPanel from './components/AdminPanel';
-import Chatbot from './components/Chatbot';
 import { supabase } from './lib/supabase';
 
+// Critical above-fold — eager loaded
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import About from './components/About';
-import Portfolio from './components/Portfolio';
-import Testimonials from './components/Testimonials';
-import Services from './components/Services';
-import Contact from './components/Contact';
-import Experience from './components/Experience';
-import Footer from './components/Footer';
-import CustomCursor from './components/CustomCursor';
 import Preloader from './components/Preloader';
+import CustomCursor from './components/CustomCursor';
+
+// Below-fold — lazy loaded for faster LCP
+const About        = lazy(() => import('./components/About'));
+const Portfolio    = lazy(() => import('./components/Portfolio'));
+const Testimonials = lazy(() => import('./components/Testimonials'));
+const Services     = lazy(() => import('./components/Services'));
+const Experience   = lazy(() => import('./components/Experience'));
+const Contact      = lazy(() => import('./components/Contact'));
+const Footer       = lazy(() => import('./components/Footer'));
+const AdminPanel   = lazy(() => import('./components/AdminPanel'));
+const Chatbot      = lazy(() => import('./components/Chatbot'));
 
 export default function App() {
   const [isAdminMode, setIsAdminMode] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Toggle admin mode on Cmd/Ctrl + Shift + A
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
         e.preventDefault();
         setIsAdminMode(prev => !prev);
@@ -34,35 +36,29 @@ export default function App() {
   useEffect(() => {
     if (!isAdminMode) {
       document.body.style.cursor = 'none';
-      return () => {
-        document.body.style.cursor = 'auto';
-      };
+      return () => { document.body.style.cursor = 'auto'; };
     }
   }, [isAdminMode]);
 
   useEffect(() => {
     const trackVisit = async () => {
-      // Only track if not in admin mode, and haven't tracked this session yet
       if (!isAdminMode && !sessionStorage.getItem('cinestroke_visited')) {
-        // Set immediately to prevent double-firing in React Strict Mode
         sessionStorage.setItem('cinestroke_visited', 'true');
         try {
           const { error } = await supabase.from('site_visits').insert([{
             user_agent: navigator.userAgent,
-            language: navigator.language
+            language: navigator.language,
           }]);
-
           if (error) {
-            console.error("Supabase failed to track visit:", error.message);
-            sessionStorage.removeItem('cinestroke_visited'); // Revert on failure
+            console.error('Supabase failed to track visit:', error.message);
+            sessionStorage.removeItem('cinestroke_visited');
           }
         } catch (error) {
-          console.error("Failed to track visit exception:", error);
+          console.error('Failed to track visit exception:', error);
           sessionStorage.removeItem('cinestroke_visited');
         }
       }
     };
-
     trackVisit();
   }, [isAdminMode]);
 
@@ -73,22 +69,29 @@ export default function App() {
         {!isAdminMode && <CustomCursor />}
 
         {isAdminMode ? (
-          <AdminPanel />
+          <Suspense fallback={<div className="min-h-screen bg-background" />}>
+            <AdminPanel />
+          </Suspense>
         ) : (
           <>
             <Navbar />
             <Hero />
-            <About />
-            <Portfolio />
-            <Testimonials />
-            <Services />
-            <Experience />
-            <Contact />
-            <Footer />
+            <Suspense fallback={null}>
+              <About />
+              <Portfolio />
+              <Testimonials />
+              <Services />
+              <Experience />
+              <Contact />
+              <Footer />
+            </Suspense>
           </>
         )}
-        <Chatbot />
+        <Suspense fallback={null}>
+          <Chatbot />
+        </Suspense>
       </div>
     </AuthProvider>
   );
 }
+

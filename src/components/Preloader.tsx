@@ -10,7 +10,7 @@ const Preloader = () => {
     const timer = setTimeout(() => {
       setVisible(false);
       document.body.style.overflow = 'auto';
-    }, 2800); // 2s delay + 0.8s transition
+    }, 1800); // 1.2s show + 0.6s fade
     return () => {
       clearTimeout(timer);
       document.body.style.overflow = 'auto';
@@ -23,7 +23,7 @@ const Preloader = () => {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, delay: 2 }}
+          transition={{ duration: 0.6, delay: 1.2 }}
           className="fixed inset-0 bg-background flex items-center justify-center z-[9999]"
         >
           <div className="flex flex-col items-center">

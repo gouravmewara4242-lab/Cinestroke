@@ -129,6 +129,7 @@ const Portfolio = () => {
                               muted
                               playsInline
                               autoPlay
+                              preload="none"
                             />
                           ) : (
                             <img

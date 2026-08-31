@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Manrope:wght@400;500;600;700&display=swap');
+
 @import "tailwindcss";
 
 html {
@@ -74,8 +74,9 @@ html {
     height: 100%;
     opacity: 0.05;
     pointer-events: none;
-    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuCrtTWly5673PKKjnssfJ6CQq_3ITgmqcGr71N2edWzFGYFltrRwIl95lM4AzfPnhgYSXoHtI_Qb5VSd8pZpSK4pGc5AeCpYTh5djXyU6fVgUj9JKEip7iOutVY6WFAaQc3KKqAGmhj6O_j9wwihUV0m9L70vd0T8W0JSOe03ViUILZK6ITabsGjcZVGjcuFn0EpKgoqUOQJZKzs5AalLs5pfPUVyG_sG7QsU8CZf662xS49GHB8tcGmMG1vvfAADH-oEmKCL-yogI);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
     z-index: 20;
+    will-change: transform;
   }
 
   .signature-gradient {
