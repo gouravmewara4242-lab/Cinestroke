@@ -121,7 +121,7 @@ const Hero = () => {
               <button 
                 onClick={() => {
                   console.log('✨ Explore Work clicked');
-                  const portfolioSection = document.querySelector('#portfolio');
+                  const portfolioSection = document.querySelector('#work');
                   portfolioSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
                 className="group relative px-10 py-5 bg-on-surface text-surface rounded-2xl font-bold text-lg overflow-hidden transition-all hover:scale-105 active:scale-95 shadow-xl shadow-on-surface/10">
