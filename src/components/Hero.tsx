@@ -9,6 +9,35 @@ const Hero = () => {
   const [charIdx, setCharIdx] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const [rotateX, setRotateX] = useState(0);
+  const [rotateY, setRotateY] = useState(0);
+  const [isHovering, setIsHovering] = useState(false);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = e.currentTarget;
+    const box = card.getBoundingClientRect();
+    const x = e.clientX - box.left;
+    const y = e.clientY - box.top;
+    const centerX = box.width / 2;
+    const centerY = box.height / 2;
+    
+    const rotateXValue = -((y - centerY) / centerY) * 20;
+    const rotateYValue = ((x - centerX) / centerX) * 20;
+
+    setRotateX(rotateXValue);
+    setRotateY(rotateYValue);
+  };
+
+  const handleMouseEnter = () => {
+    setIsHovering(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovering(false);
+    setRotateX(0);
+    setRotateY(0);
+  };
+
   useEffect(() => {
     const current = phrases[phraseIdx];
     const timeout = setTimeout(() => {
@@ -117,15 +146,35 @@ const Hero = () => {
               initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
               animate={{ opacity: 1, scale: 1, rotate: 0 }}
               transition={{ duration: 1, ease: "easeOut" }}
-              className="relative group"
+              onMouseMove={handleMouseMove}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+              style={{
+                transform: `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(${isHovering ? 1.05 : 1}, ${isHovering ? 1.05 : 1}, 1)`,
+                transition: isHovering ? 'none' : 'all 0.5s cubic-bezier(0.25, 1, 0.5, 1)',
+                transformStyle: 'preserve-3d'
+              }}
+              className="relative group cursor-pointer"
             >
               {/* Glass Card Background */}
-              <div className="absolute inset-0 bg-white/20 backdrop-blur-2xl rounded-[40px] -rotate-6 scale-105 border border-white/30 -z-10 group-hover:rotate-0 transition-transform duration-700" />
+              <div 
+                style={{
+                  transform: 'translateZ(-40px) rotate(-6deg)',
+                  transformStyle: 'preserve-3d'
+                }}
+                className="absolute inset-0 bg-white/20 backdrop-blur-2xl rounded-[40px] scale-105 border border-white/30 -z-10 group-hover:rotate-0 transition-transform duration-700" 
+              />
               
               {/* Main Image Container */}
-              <div className="relative overflow-hidden rounded-[32px] border-4 border-white shadow-2xl shadow-black/20">
+              <div 
+                style={{
+                  transform: 'translateZ(20px)',
+                  transformStyle: 'preserve-3d'
+                }}
+                className="relative overflow-hidden rounded-[32px] border-4 border-white shadow-2xl shadow-black/20"
+              >
                 <img 
-                  src="/assets/1000001369.png" 
+                  src="/assets/maker-photo.png" 
                   alt="Cinestroke Featured Art" 
                   className="w-72 h-96 md:w-96 md:h-[500px] object-cover transition-transform duration-700 group-hover:scale-110"
                 />
@@ -136,6 +185,10 @@ const Hero = () => {
               <motion.div
                 animate={{ y: [0, -10, 0] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                style={{
+                  transform: 'translateZ(60px)',
+                  transformStyle: 'preserve-3d'
+                }}
                 className="absolute -top-10 -right-10 w-24 h-24 bg-white/80 backdrop-blur-lg rounded-3xl shadow-xl flex items-center justify-center p-5 border border-white/50"
               >
                 <Sparkles className="text-primary" size={40} />
@@ -144,6 +197,10 @@ const Hero = () => {
               <motion.div
                 animate={{ y: [0, 10, 0] }}
                 transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                style={{
+                  transform: 'translateZ(40px)',
+                  transformStyle: 'preserve-3d'
+                }}
                 className="absolute -bottom-8 -left-8 px-6 py-4 bg-on-surface/90 backdrop-blur-xl text-surface rounded-2xl shadow-2xl border border-white/10"
               >
                 <div className="flex items-center gap-3">

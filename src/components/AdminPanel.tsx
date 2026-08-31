@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
-import { LogIn, LogOut, Plus, Trash2, Link as LinkIcon, Image as ImageIcon, FileText, CheckCircle2, Activity, Users, Globe, Upload, Loader2, MessageSquare, Check, X } from 'lucide-react';
+import { LogIn, LogOut, Plus, Trash2, Link as LinkIcon, Image as ImageIcon, FileText, CheckCircle2, Activity, Users, Globe, Upload, Loader2, MessageSquare, Check, X, Briefcase, Building2 } from 'lucide-react';
 
 interface ViralContent {
   id: string;
@@ -21,6 +21,29 @@ interface SiteVisit {
   visited_at: string;
 }
 
+interface ExperienceEntry {
+  id: string;
+  role: string;
+  company: string;
+  period: string;
+  description: string;
+  contributions: string[];
+  display_order: number;
+  created_at: string;
+}
+
+interface UndergoingProjectEntry {
+  id: string;
+  title: string;
+  client: string;
+  status: string;
+  progress: number;
+  description: string;
+  tech: string[];
+  display_order: number;
+  created_at: string;
+}
+
 const AdminPanel = () => {
   const { user, isAdmin, loading, loginWithGoogle, logout } = useAuth();
   const [contentList, setContentList] = useState<ViralContent[]>([]);
@@ -35,9 +58,31 @@ const AdminPanel = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [feedbacks, setFeedbacks] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<'analytics' | 'content' | 'feedback'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'content' | 'feedback' | 'experience'>('analytics');
   const [uploadMode, setUploadMode] = useState<'file' | 'url'>('file');
   const [mediaUrlInput, setMediaUrlInput] = useState('');
+
+  // Experience tab state
+  const [experiences, setExperiences] = useState<ExperienceEntry[]>([]);
+  const [undergoingProjects, setUndergoingProjects] = useState<UndergoingProjectEntry[]>([]);
+  const [expSubTab, setExpSubTab] = useState<'professional' | 'undergoing'>('professional');
+  const [expSuccessMsg, setExpSuccessMsg] = useState('');
+  const [isExpSubmitting, setIsExpSubmitting] = useState(false);
+
+  // Professional experience form state
+  const [expRole, setExpRole] = useState('');
+  const [expCompany, setExpCompany] = useState('');
+  const [expPeriod, setExpPeriod] = useState('');
+  const [expDescription, setExpDescription] = useState('');
+  const [expContributions, setExpContributions] = useState('');
+
+  // Undergoing project form state
+  const [projTitle, setProjTitle] = useState('');
+  const [projClient, setProjClient] = useState('');
+  const [projStatus, setProjStatus] = useState('In Progress');
+  const [projProgress, setProjProgress] = useState(0);
+  const [projDescription, setProjDescription] = useState('');
+  const [projTech, setProjTech] = useState('');
 
   const CLOUDINARY_MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB image upload/compression limit
   const CLOUDINARY_MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100MB video upload limit
@@ -122,11 +167,106 @@ const AdminPanel = () => {
     if (!feedbackError && feedbackData) {
       setFeedbacks(feedbackData);
     }
+
+    // Fetch experiences
+    const { data: expData, error: expError } = await supabase
+      .from('experiences')
+      .select('*')
+      .order('display_order', { ascending: true });
+
+    if (!expError && expData) {
+      setExperiences(expData);
+    }
+
+    // Fetch undergoing projects
+    const { data: projData, error: projError } = await supabase
+      .from('undergoing_projects')
+      .select('*')
+      .order('display_order', { ascending: true });
+
+    if (!projError && projData) {
+      setUndergoingProjects(projData);
+    }
   };
 
   useEffect(() => {
     fetchContent();
   }, [isAdmin]);
+
+  // ── Experience CRUD ────────────────────────────────────────────────────────
+
+  const handleAddExperience = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!expRole || !expCompany || !expPeriod || !expDescription) return;
+    setIsExpSubmitting(true);
+    try {
+      const contributionsArr = expContributions
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const { error } = await supabase.from('experiences').insert([{
+        role: expRole.trim(),
+        company: expCompany.trim(),
+        period: expPeriod.trim(),
+        description: expDescription.trim(),
+        contributions: contributionsArr,
+        display_order: experiences.length,
+      }]);
+      if (error) throw error;
+      setExpSuccessMsg('Experience added!');
+      setExpRole(''); setExpCompany(''); setExpPeriod('');
+      setExpDescription(''); setExpContributions('');
+      fetchContent();
+      setTimeout(() => setExpSuccessMsg(''), 3000);
+    } catch (err: any) {
+      alert(`Failed: ${err.message}`);
+    } finally {
+      setIsExpSubmitting(false);
+    }
+  };
+
+  const handleDeleteExperience = async (id: string) => {
+    if (!window.confirm('Delete this experience entry?')) return;
+    const { error } = await supabase.from('experiences').delete().eq('id', id);
+    if (error) { alert('Failed to delete.'); } else { fetchContent(); }
+  };
+
+  const handleAddProject = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!projTitle || !projClient || !projDescription) return;
+    setIsExpSubmitting(true);
+    try {
+      const techArr = projTech
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const { error } = await supabase.from('undergoing_projects').insert([{
+        title: projTitle.trim(),
+        client: projClient.trim(),
+        status: projStatus,
+        progress: projProgress,
+        description: projDescription.trim(),
+        tech: techArr,
+        display_order: undergoingProjects.length,
+      }]);
+      if (error) throw error;
+      setExpSuccessMsg('Project added!');
+      setProjTitle(''); setProjClient(''); setProjStatus('In Progress');
+      setProjProgress(0); setProjDescription(''); setProjTech('');
+      fetchContent();
+      setTimeout(() => setExpSuccessMsg(''), 3000);
+    } catch (err: any) {
+      alert(`Failed: ${err.message}`);
+    } finally {
+      setIsExpSubmitting(false);
+    }
+  };
+
+  const handleDeleteProject = async (id: string) => {
+    if (!window.confirm('Delete this project entry?')) return;
+    const { error } = await supabase.from('undergoing_projects').delete().eq('id', id);
+    if (error) { alert('Failed to delete.'); } else { fetchContent(); }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -321,7 +461,7 @@ const AdminPanel = () => {
       <div className="max-w-6xl mx-auto px-6 mt-10">
         
         {/* Tabs */}
-        <div className="flex gap-4 mb-8 border-b border-primary/10 pb-4">
+        <div className="flex flex-wrap gap-4 mb-8 border-b border-primary/10 pb-4">
           <button onClick={() => setActiveTab('analytics')} className={`font-bold px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${activeTab === 'analytics' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container'}`}>
             <Activity size={18} /> Analytics
           </button>
@@ -330,6 +470,9 @@ const AdminPanel = () => {
           </button>
           <button onClick={() => setActiveTab('feedback')} className={`font-bold px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${activeTab === 'feedback' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container'}`}>
             <MessageSquare size={18} /> User Feedback {feedbacks.filter(f => !f.is_approved).length > 0 && <span className="bg-error text-white text-xs px-2 py-0.5 rounded-full">{feedbacks.filter(f => !f.is_approved).length}</span>}
+          </button>
+          <button onClick={() => setActiveTab('experience')} className={`font-bold px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${activeTab === 'experience' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container'}`}>
+            <Briefcase size={18} /> Experience
           </button>
         </div>
 
@@ -671,7 +814,7 @@ const AdminPanel = () => {
               <table className="w-full text-left text-sm">
                 <thead className="bg-surface-container text-on-surface-variant uppercase text-xs font-bold">
                   <tr>
-                    <th className="px-6 py-4">Name & Role</th>
+                    <th className="px-6 py-4">Name &amp; Role</th>
                     <th className="px-6 py-4">Rating</th>
                     <th className="px-6 py-4">Review</th>
                     <th className="px-6 py-4 text-center">Status</th>
@@ -711,6 +854,277 @@ const AdminPanel = () => {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* ── EXPERIENCE TAB ─────────────────────────────────────────────── */}
+        {activeTab === 'experience' && (
+          <div className="space-y-10">
+
+            {/* Sub-tab toggle */}
+            <div className="flex gap-3">
+              <button
+                onClick={() => setExpSubTab('professional')}
+                className={`font-bold px-5 py-2.5 rounded-full text-sm flex items-center gap-2 transition-all ${expSubTab === 'professional' ? 'bg-on-surface text-surface shadow' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'}`}
+              >
+                <Briefcase size={15} /> Professional Experience
+              </button>
+              <button
+                onClick={() => setExpSubTab('undergoing')}
+                className={`font-bold px-5 py-2.5 rounded-full text-sm flex items-center gap-2 transition-all ${expSubTab === 'undergoing' ? 'bg-on-surface text-surface shadow' : 'bg-surface-container text-on-surface-variant hover:bg-surface-container-high'}`}
+              >
+                <Activity size={15} /> Undergoing Projects
+              </button>
+            </div>
+
+            {/* Success banner */}
+            {expSuccessMsg && (
+              <div className="p-4 bg-primary-container text-on-primary-container rounded-xl flex items-center gap-2 text-sm font-bold">
+                <CheckCircle2 size={16} /> {expSuccessMsg}
+              </div>
+            )}
+
+            {/* ── PROFESSIONAL EXPERIENCE sub-tab ── */}
+            {expSubTab === 'professional' && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+                {/* Form */}
+                <div className="lg:col-span-1">
+                  <div className="bg-surface-container p-8 rounded-[2rem] shadow-sm sticky top-24">
+                    <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+                      <Plus className="text-primary" /> Add Experience
+                    </h2>
+                    <form onSubmit={handleAddExperience} className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Role / Position</label>
+                        <input
+                          type="text" required value={expRole} onChange={(e) => setExpRole(e.target.value)}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                          placeholder="e.g. Lead Motion Designer"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Company</label>
+                        <input
+                          type="text" required value={expCompany} onChange={(e) => setExpCompany(e.target.value)}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                          placeholder="e.g. PixelForge Studios"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Period</label>
+                        <input
+                          type="text" required value={expPeriod} onChange={(e) => setExpPeriod(e.target.value)}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                          placeholder="e.g. 2024 - Present"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Description</label>
+                        <textarea
+                          required value={expDescription} onChange={(e) => setExpDescription(e.target.value)} rows={3}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
+                          placeholder="Brief overview of the role..."
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">
+                          Contributions <span className="text-xs text-on-surface-variant/60">(one per line)</span>
+                        </label>
+                        <textarea
+                          value={expContributions} onChange={(e) => setExpContributions(e.target.value)} rows={4}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none text-sm"
+                          placeholder={"Led a team of 5 designers\nReduced render times by 30%\nDesigned viral reels..."}
+                        />
+                      </div>
+                      <button
+                        type="submit" disabled={isExpSubmitting}
+                        className="w-full signature-gradient text-white px-6 py-4 rounded-xl font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      >
+                        {isExpSubmitting ? <><Loader2 size={18} className="animate-spin" /> Saving...</> : 'Add Experience'}
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                {/* List */}
+                <div className="lg:col-span-2">
+                  <div className="bg-surface-container-low p-8 rounded-[2rem] min-h-[400px]">
+                    <h2 className="text-xl font-bold mb-6">Professional Experiences ({experiences.length})</h2>
+                    {experiences.length === 0 ? (
+                      <div className="text-center py-20 text-on-surface-variant border-2 border-dashed border-primary/10 rounded-2xl">
+                        No experiences added yet. Use the form to add entries!
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {experiences.map((exp) => (
+                          <div key={exp.id} className="bg-surface rounded-2xl p-6 border border-primary/5 hover:border-primary/20 transition-all group">
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex items-center gap-4 flex-1 min-w-0">
+                                <div className="w-11 h-11 bg-primary/10 rounded-xl flex items-center justify-center text-primary shrink-0">
+                                  <Building2 size={20} />
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="font-black text-on-surface truncate">{exp.role}</p>
+                                  <p className="text-sm font-bold text-on-surface-variant">{exp.company}</p>
+                                  <p className="text-xs text-primary font-bold mt-0.5">{exp.period}</p>
+                                </div>
+                              </div>
+                              <button
+                                onClick={() => handleDeleteExperience(exp.id)}
+                                className="p-2 bg-error/10 text-error rounded-lg hover:bg-error hover:text-white transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+                                title="Delete"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                            <p className="text-sm text-on-surface-variant mt-3 leading-relaxed line-clamp-2">{exp.description}</p>
+                            {exp.contributions.length > 0 && (
+                              <ul className="mt-3 space-y-1">
+                                {exp.contributions.slice(0, 2).map((c, i) => (
+                                  <li key={i} className="text-xs text-on-surface-variant flex gap-2">
+                                    <span className="text-primary font-bold mt-0.5">•</span><span className="line-clamp-1">{c}</span>
+                                  </li>
+                                ))}
+                                {exp.contributions.length > 2 && (
+                                  <li className="text-xs text-on-surface-variant/60 pl-4">+{exp.contributions.length - 2} more...</li>
+                                )}
+                              </ul>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            )}
+
+            {/* ── UNDERGOING PROJECTS sub-tab ── */}
+            {expSubTab === 'undergoing' && (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+                {/* Form */}
+                <div className="lg:col-span-1">
+                  <div className="bg-surface-container p-8 rounded-[2rem] shadow-sm sticky top-24">
+                    <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+                      <Plus className="text-primary" /> Add Project
+                    </h2>
+                    <form onSubmit={handleAddProject} className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Project Title</label>
+                        <input
+                          type="text" required value={projTitle} onChange={(e) => setProjTitle(e.target.value)}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                          placeholder="e.g. Cinematic Title Intro"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Client</label>
+                        <input
+                          type="text" required value={projClient} onChange={(e) => setProjClient(e.target.value)}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                          placeholder="e.g. Nebula Film Studio"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Status</label>
+                        <select
+                          value={projStatus} onChange={(e) => setProjStatus(e.target.value)}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all appearance-none"
+                        >
+                          <option value="In Progress">In Progress</option>
+                          <option value="Conceptualization">Conceptualization</option>
+                          <option value="Post-Production">Post-Production</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Progress: {projProgress}%</label>
+                        <input
+                          type="range" min={0} max={100} value={projProgress} onChange={(e) => setProjProgress(Number(e.target.value))}
+                          className="w-full accent-primary"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">Description</label>
+                        <textarea
+                          required value={projDescription} onChange={(e) => setProjDescription(e.target.value)} rows={3}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none"
+                          placeholder="Describe what the project is about..."
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-on-surface-variant mb-1">
+                          Tech Stack <span className="text-xs text-on-surface-variant/60">(comma-separated)</span>
+                        </label>
+                        <input
+                          type="text" value={projTech} onChange={(e) => setProjTech(e.target.value)}
+                          className="w-full bg-surface border border-primary/10 rounded-xl px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
+                          placeholder="After Effects, Cinema 4D, Redshift"
+                        />
+                      </div>
+                      <button
+                        type="submit" disabled={isExpSubmitting}
+                        className="w-full signature-gradient text-white px-6 py-4 rounded-xl font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                      >
+                        {isExpSubmitting ? <><Loader2 size={18} className="animate-spin" /> Saving...</> : 'Add Project'}
+                      </button>
+                    </form>
+                  </div>
+                </div>
+
+                {/* List */}
+                <div className="lg:col-span-2">
+                  <div className="bg-surface-container-low p-8 rounded-[2rem] min-h-[400px]">
+                    <h2 className="text-xl font-bold mb-6">Undergoing Projects ({undergoingProjects.length})</h2>
+                    {undergoingProjects.length === 0 ? (
+                      <div className="text-center py-20 text-on-surface-variant border-2 border-dashed border-primary/10 rounded-2xl">
+                        No projects added yet. Use the form to add entries!
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {undergoingProjects.map((proj) => (
+                          <div key={proj.id} className="bg-surface rounded-2xl p-6 border border-primary/5 hover:border-primary/20 transition-all group">
+                            <div className="flex items-start justify-between gap-4">
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap mb-2">
+                                  <span className="text-xs font-bold bg-primary/10 text-primary px-3 py-1 rounded-full">{proj.status}</span>
+                                  <span className="text-xs font-bold text-on-surface-variant">{proj.progress}%</span>
+                                </div>
+                                <p className="font-black text-on-surface truncate">{proj.title}</p>
+                                <p className="text-sm font-bold text-on-surface-variant">Client: {proj.client}</p>
+                              </div>
+                              <button
+                                onClick={() => handleDeleteProject(proj.id)}
+                                className="p-2 bg-error/10 text-error rounded-lg hover:bg-error hover:text-white transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+                                title="Delete"
+                              >
+                                <Trash2 size={16} />
+                              </button>
+                            </div>
+                            {/* Progress bar */}
+                            <div className="mt-3 w-full h-1.5 bg-surface-container rounded-full overflow-hidden">
+                              <div className="h-full signature-gradient rounded-full transition-all" style={{ width: `${proj.progress}%` }} />
+                            </div>
+                            <p className="text-sm text-on-surface-variant mt-3 leading-relaxed line-clamp-2">{proj.description}</p>
+                            {proj.tech.length > 0 && (
+                              <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-primary/5">
+                                {proj.tech.map((t, i) => (
+                                  <span key={i} className="text-xs bg-surface-container-high text-on-surface-variant px-2.5 py-1 rounded-full font-bold">{t}</span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+              </div>
+            )}
+
           </div>
         )}
 

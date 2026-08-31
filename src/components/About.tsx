@@ -18,7 +18,7 @@ const About = () => {
                 <img
                   alt="Artist Portrait"
                   className="w-full aspect-[4/5] object-cover transition-transform duration-700 group-hover:scale-110"
-                  src="/assets/maker-photo.png"
+                  src="/assets/1000001369.png"
                   loading="lazy"
                   decoding="async"
                 />
